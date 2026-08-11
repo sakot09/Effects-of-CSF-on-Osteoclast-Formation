@@ -1,6 +1,8 @@
 import numpy as np
 from scipy.optimize import dual_annealing
 from model import solve_ivp_model
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 
@@ -112,8 +114,8 @@ csf_bins = np.array([
 ])
 
 with open("results_DA_present.txt", "w") as f:
-    f.write(f"WITH CSF: gamma = {csf_gamma}\n")
-    f.write(f"success: {result_csf.success}\n")
+    f.write("WITHOUT CSF: gamma = {}".format(csf_gamma))
+    f.write("success: {}".format(result_csf.success))
 
 bin_labels = ['2', '3', '4', '5', '6', '7-8', '9-10', '11-14', '15-18', '19-24', '25-29', '30-39', '40-49', '>50']
 

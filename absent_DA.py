@@ -1,6 +1,8 @@
 import numpy as np
 from scipy.optimize import dual_annealing
 from model import solve_ivp_model
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 
@@ -117,8 +119,8 @@ total_absent = np.sum(absent_preds.y.T, axis=1)
 mean_nuclei_absent = np.sum((np.arange(1, 51) * absent_preds.y.T), axis = 1) / total_absent
 
 with open("results_DA_absent.txt", "w") as f:
-    f.write(f"WITHOUT CSF: gamma = {absent_gamma}\n")
-    f.write(f"success: {result_absent.success}\n")
+    f.write("WITHOUT CSF: gamma = {}".format(absent_gamma))
+    f.write("success: {}".format(result_absent.success))
 
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15,5))
 
