@@ -39,9 +39,14 @@ def ssr(params, t, y_total, y_nuclei, y_f6):
 
 
 
-    sol = solve_ivp_model(gamma, y0_full, t)
+    try:
+        sol = solve_ivp_model(gamma, y0_full, t)
+        solution = sol.y.T
+    except:
+        return 1e10
 
-    solution = sol.y.T
+    if np.any(np.isnan(solution)) or np.any(np.isinf(solution)):
+        return 1e10
 
     total = np.sum(solution, axis=1)
     mean_nuclei = np.sum((np.arange(1, 51) * solution), axis = 1) / total
@@ -69,7 +74,7 @@ def ssr(params, t, y_total, y_nuclei, y_f6):
     ]
 
     bins = np.array(bins)
-    resid_f6 = (y_f6 - bins)/y_f6
+    resid_f6 = (y_f6 - bins) / (y_f6 + 1e-8)
     
     return np.sum(resid_osteo**2) + np.sum(resid_nuclei**2) + np.sum(resid_f6**2)
 
@@ -114,7 +119,7 @@ csf_bins = np.array([
 ])
 
 with open("results_DA_present.txt", "w") as f:
-    f.write("WITHOUT CSF: gamma = {}".format(csf_gamma))
+    f.write("WITH CSF: gamma = {}".format(csf_gamma))
     f.write("success: {}".format(result_csf.success))
 
 bin_labels = ['2', '3', '4', '5', '6', '7-8', '9-10', '11-14', '15-18', '19-24', '25-29', '30-39', '40-49', '>50']

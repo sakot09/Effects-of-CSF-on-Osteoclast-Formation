@@ -1,0 +1,1 @@
+WITHOUT CSF: gamma = 0.0001
