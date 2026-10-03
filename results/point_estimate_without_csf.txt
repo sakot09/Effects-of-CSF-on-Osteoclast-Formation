@@ -1,2 +1,2 @@
-WITHOUT CSF: gamma = 1e-10
+WITHOUT CSF: gamma = 1e-06
 converged: True

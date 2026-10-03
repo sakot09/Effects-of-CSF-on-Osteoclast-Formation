@@ -1,2 +1,2 @@
-Mann-Whitney U stat: 16.0
-p-value: 0.4801768899060772
+Mann-Whitney U stat: 37375.0
+p-value: 4.6829764068477674e-51

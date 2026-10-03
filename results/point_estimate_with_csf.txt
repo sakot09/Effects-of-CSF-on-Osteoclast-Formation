@@ -1,2 +1,2 @@
-WITH CSF: gamma = 2.192789866630786e-08
-converged: True
+WITH CSF: gamma = 4.209646052702628e-05
+converged: False

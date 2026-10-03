@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "new
 
 from bootstrap import bootstrap_gamma
 from compare import compare_gamma
-from fitting import fit
-from data_io import load_figure4_5
+from fitting import fit_global
+from data_io import load_figure4_5, load_figure6
 from plotting import plot_fit
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
@@ -18,8 +18,9 @@ RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"
 def run_condition(with_csf, n_starts, n_boot, seed):
     label = "with CSF" if with_csf else "without CSF"
     t, y_total, y_nuclei = load_figure4_5(with_csf)
+    y_f6 = load_figure6(with_csf)
 
-    gamma, O0, opt_result = fit(t, y_total, y_nuclei, n_starts=n_starts)
+    gamma, O0, opt_result = fit_global(t, y_total, y_nuclei, y_f6, maxfun=max(1000, n_starts * 1000))
     print(f"{label}: gamma = {gamma:.6g} (converged: {opt_result.success})", flush=True)
 
     suffix = "with_csf" if with_csf else "without_csf"
@@ -28,7 +29,7 @@ def run_condition(with_csf, n_starts, n_boot, seed):
         f.write(f"converged: {opt_result.success}\n")
 
     checkpoint_path = os.path.join(RESULTS_DIR, f"bootstrap_{suffix}.txt")
-    gammas_boot = bootstrap_gamma(t, y_total, y_nuclei, gamma, O0, n_boot=n_boot, n_starts=max(3, n_starts // 4),
+    gammas_boot = bootstrap_gamma(t, y_total, y_nuclei, y_f6, gamma, O0, n_boot=n_boot, n_starts=max(3, n_starts // 4),
                                    seed=seed, checkpoint_path=checkpoint_path)
 
     plot_fit(t, y_total, y_nuclei, gamma, O0, label=label,
