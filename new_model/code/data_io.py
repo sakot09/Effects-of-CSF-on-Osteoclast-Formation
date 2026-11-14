@@ -2,7 +2,7 @@ import os
 
 import numpy as np
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data")
 
 TIME_HOURS = np.array([0, 4, 8, 16, 24, 48, 72], dtype=float)
 

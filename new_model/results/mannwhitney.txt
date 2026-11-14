@@ -1,0 +1,3 @@
+U tests compare fitted bootstrap distributions, not independent biological replicates.
+gamma: Mann-Whitney U stat=0.0, two-sided p-value=4.8308563903974e-67
+delta: Mann-Whitney U stat=0.0, two-sided p-value=6.293693537391481e-68
