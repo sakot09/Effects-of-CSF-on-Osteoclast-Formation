@@ -1,6 +1,5 @@
 import numpy as np
 
-# The 50th compartment represents the last observed tail bin (50 or more).
 BIN_LABELS = ["2", "3", "4", "5", "6", "7-8", "9-10", "11-14", "15-18",
               "19-24", "25-29", "30-39", "40-49", "50+"]
 TIME_16H_INDEX = 3

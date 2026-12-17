@@ -1,0 +1,5 @@
+gamma = 1e-08
+delta = 0.05663455726865747
+weighted SSR = 0.2610752220389384
+converged: True
+message: CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH

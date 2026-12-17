@@ -1,4 +1,3 @@
-"""Compartment model from the updated project description."""
 import numpy as np
 from scipy.integrate import solve_ivp
 
@@ -7,7 +6,6 @@ def rhs(t, O, gamma, delta):
     n = O.size
     production = np.zeros(n)
     production[1:] = np.convolve(O, O)[:n - 1]
-    # Equation (2), as printed: sum_{j=1}^{n-1} O_j O_{n-1}.
     production[-1] = O[-2] * O[:-1].sum()
     derivative = gamma * production - gamma * O * O.sum() - delta * O
     derivative[0] = -gamma * O[0] ** 2 - delta * O[0]
@@ -42,7 +40,6 @@ def mean_nuclei(O):
 
 
 def state_jacobian(O, gamma, delta):
-    """Exact derivative of the printed equations with respect to compartments."""
     n = O.size
     i, j = np.indices((n, n))
     production = 2 * O[np.clip(i - j - 1, 0, n - 1)] * (j < i)
@@ -58,11 +55,6 @@ def state_jacobian(O, gamma, delta):
 
 
 def simulate_sensitivities(gamma, delta, O0, t_eval):
-    """Integrate state and derivatives with respect to all log10 parameters.
-
-    One augmented solve replaces 53 separate solves for a numerical gradient.
-    DOP853 uses explicit stages, avoiding a dense 2650-state implicit solve.
-    """
     O0 = np.asarray(O0, dtype=float)
     n = O0.size
     log_factor = np.log(10.)

@@ -1,2 +1,2 @@
-gamma: bootstrap median=0.000162109, 95% percentile interval=[0.000128545, 0.000189966], at rate bounds=0.0%
-delta: bootstrap median=2.45173e-05, 95% percentile interval=[1e-08, 0.00156982], at rate bounds=47.5%
+gamma: bootstrap median=2.25653e-06, 95% percentile interval=[1e-08, 3.74526e-05], at rate bounds=41.5%
+delta: bootstrap median=8.65105e-05, 95% percentile interval=[1e-08, 0.00386904], at rate bounds=47.5%

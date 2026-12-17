@@ -13,7 +13,7 @@ from compare import compare_parameters
 from fitting import fit, fit_global
 from data_io import load_figure4_5, load_figure6
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_model", "results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_model", "results", "weighted_ssr")
 
 
 def run_condition(with_csf, n_starts, n_boot, seed, maxiter=1000, global_search=False, results_dir=RESULTS_DIR, workers=1, resume=True, bootstrap_starts=1):
@@ -29,15 +29,14 @@ def run_condition(with_csf, n_starts, n_boot, seed, maxiter=1000, global_search=
     else:
         gamma, delta, O0, result = fit(t, y_total, y_nuclei, y_f6,
                                       n_starts=n_starts, rng=seed, maxiter=maxiter)
-    print(f"{label}: gamma={gamma:.6g}, delta={delta:.6g}, SSR={result.fun:.6g} (converged: {result.success}, {time.perf_counter() - started:.1f}s)", flush=True)
+    print(f"{label}: gamma={gamma:.6g}, delta={delta:.6g}, weighted SSR={result.fun:.6g} (converged: {result.success}, {time.perf_counter() - started:.1f}s)", flush=True)
     suffix = "with_csf" if with_csf else "without_csf"
     with open(os.path.join(results_dir, f"point_estimate_{suffix}.txt"), "w") as f:
-        f.write(f"gamma = {gamma}\ndelta = {delta}\nSSR = {result.fun}\n")
+        f.write(f"gamma = {gamma}\ndelta = {delta}\nweighted SSR = {result.fun}\n")
         f.write(f"converged: {result.success}\nmessage: {result.message}\n")
     np.savetxt(os.path.join(results_dir, f"initial_compartments_{suffix}.csv"),
                np.column_stack((np.arange(1, O0.size + 1), O0)),
                delimiter=",", header="nuclei,initial_count", comments="")
-    # Keep Matplotlib/font initialization out of bootstrap workers and --help.
     from plotting import plot_fit
     plot_fit(t, y_total, y_nuclei, y_f6, gamma, delta, O0, label=label,
              color="blue" if with_csf else "red",

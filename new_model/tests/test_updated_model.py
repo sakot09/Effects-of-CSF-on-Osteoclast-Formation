@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'code'))
 from model import rhs, state_jacobian, simulate, total_osteoclasts, mean_nuclei, simulate_sensitivities
-from fitting import BOUNDS, _build_args, ssr, ssr_gradient, unpack, fit
+from fitting import BOUNDS, _build_args, weighted_ssr, weighted_ssr_gradient, unpack, fit
 from figure6 import bin_distribution
 from bootstrap import bootstrap_parameters
 from compare import compare_parameters
@@ -35,7 +35,7 @@ class UpdatedModelTests(unittest.TestCase):
         np.testing.assert_allclose(sol.y, O0[:, None] * np.exp(-0.03 * times), rtol=2e-6)
         np.testing.assert_allclose(mean_nuclei(sol.y.T), mean_nuclei(O0), rtol=1e-6)
 
-    def test_raw_ssr_and_off_grid_16_hours(self):
+    def test_weighted_ssr_and_off_grid_16_hours(self):
         t = np.array([0., 8., 24.])
         O0 = np.linspace(1., 2., 50)
         theta = np.log10(np.r_[1e-4, 0.01, O0])
@@ -44,11 +44,18 @@ class UpdatedModelTests(unittest.TestCase):
         total = total_osteoclasts(O[[0, 1, 3]])
         nuclei = mean_nuclei(O[[0, 1, 3]])
         f6 = bin_distribution(O[2])
-        self.assertAlmostEqual(ssr(theta, *_build_args(t, total, nuclei, f6)), 0., places=15)
+        self.assertAlmostEqual(weighted_ssr(theta, *_build_args(t, total, nuclei, f6)), 0., places=15)
+        original_total = total[0]
+        original_bin = f6[2]
         total[0] += 3
         nuclei[1] += 4
-        f6[2] += 5
-        self.assertAlmostEqual(ssr(theta, *_build_args(t, total, nuclei, f6)), 50., places=9)
+        f6[2] = 0
+        expected = (
+            (np.log10((total[0] + 1) / (original_total + 1)) / np.ptp(np.log10(total + 1))) ** 2 / total.size
+            + (4 / np.ptp(nuclei)) ** 2 / nuclei.size
+            + (np.log10(original_bin + 1) / np.ptp(np.log10(f6 + 1))) ** 2 / f6.size
+        )
+        self.assertAlmostEqual(weighted_ssr(theta, *_build_args(t, total, nuclei, f6)), expected, places=9)
 
     def test_all_initial_compartments_are_fitted(self):
         self.assertEqual(len(BOUNDS), 52)
@@ -100,12 +107,12 @@ class UpdatedModelTests(unittest.TestCase):
     def test_sensitivity_gradient_matches_independent_radau_solves(self):
         t = np.array([0., 8., 16., 24.])
         theta = np.log10(np.r_[.0001, .01, np.linspace(1., 2., 50)])
-        args = _build_args(t, np.ones(4) * 100, np.ones(4) * 6, np.ones(14) * 10)
-        value, gradient = ssr_gradient(theta, *args)
-        self.assertAlmostEqual(value / ssr(theta, *args), 1., places=6)
+        args = _build_args(t, np.linspace(80., 110., 4), np.linspace(5., 8., 4), np.arange(1., 15.))
+        value, gradient = weighted_ssr_gradient(theta, *args)
+        self.assertAlmostEqual(value / weighted_ssr(theta, *args), 1., places=6)
         for column in (0, 1, 2, 12, 50, 51):
             direction = np.eye(52)[column] * 1e-4
-            numerical = (ssr(theta + direction, *args) - ssr(theta - direction, *args)) / 2e-4
+            numerical = (weighted_ssr(theta + direction, *args) - weighted_ssr(theta - direction, *args)) / 2e-4
             np.testing.assert_allclose(gradient[column], numerical, rtol=3e-4, atol=1e-3)
 
     def test_bootstrap_parallel_resume_and_input_validation(self):
@@ -134,13 +141,15 @@ class UpdatedModelTests(unittest.TestCase):
                        n_starts=1, initial_theta=np.log10(np.r_[.0001, 1e-8, O0]), maxiter=500)
         self.assertTrue(estimate[-1].success)
         self.assertGreater(estimate[1], .01)
-        self.assertLess(estimate[-1].fun, 1e-4)
+        self.assertLess(estimate[-1].fun, 1e-3)
 
     def test_invalid_observations_fail_before_optimization(self):
         with self.assertRaises(ValueError):
             _build_args([0., 8.], [1., 2.], [1., 2.], np.ones(14))
         with self.assertRaises(ValueError):
             _build_args([0., 16.], [np.nan, 2.], [1., 2.], np.ones(14))
+        with self.assertRaisesRegex(ValueError, "nonzero observed range"):
+            _build_args([0., 16.], [1., 2.], [1., 2.], np.ones(14))
 
 
 if __name__ == '__main__':

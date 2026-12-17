@@ -1,0 +1,2 @@
+WITH CSF: gamma = 1e-08, delta = 1e-08
+WITHOUT CSF: gamma = 1e-08, delta = 0.05663455726865747

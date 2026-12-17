@@ -26,7 +26,6 @@ y_nuc_pre_scaled = y_nuclei_present/np.max(y_nuclei_present)
 
 
 y_f6_present = f6_present[:,1]
-# y_f6_pre_scaled = y_f6_present/np.max(y_f6_present)  
 
 
 
@@ -56,29 +55,8 @@ def ssr(params, t, y_total, y_nuclei):
     resid_osteo = (y_total - total)/y_total
     resid_nuclei = (y_nuclei - mean_nuclei)/y_nuclei
 
-    # compartments = solution[3,:]
-    #
-    # bins = [
-    #     compartments[1],
-    #     compartments[2],
-    #     compartments[3],
-    #     compartments[4],
-    #     compartments[5],
-    #     compartments[6] + compartments[7],
-    #     compartments[8] + compartments[9],
-    #     np.sum(compartments[10:14]),
-    #     np.sum(compartments[14:18]),
-    #     np.sum(compartments[18:24]),
-    #     np.sum(compartments[24:29]),
-    #     np.sum(compartments[29:39]),
-    #     np.sum(compartments[39:49]),
-    #     compartments[49]
-    # ]
-    #
-    # bins = np.array(bins)
-    # resid_f6 = (y_f6 - bins) / (y_f6 + 1e-8)
 
-    return np.sum(resid_osteo**2) + np.sum(resid_nuclei**2)  # + np.sum(resid_f6**2)
+    return np.sum(resid_osteo**2) + np.sum(resid_nuclei**2)
 
 
 initial = np.full(11, np.log10(1e-8))
@@ -103,28 +81,10 @@ total_csf = np.sum(csf_preds.y.T, axis=1)
 mean_nuclei_csf = np.sum((np.arange(1, 51) * csf_preds.y.T), axis = 1) / total_csf
 
 
-# csf_compartments = csf_preds.y.T[3, :]
-# csf_bins = np.array([
-#     csf_compartments[1],
-#     csf_compartments[2],
-#     csf_compartments[3],
-#     csf_compartments[4],
-#     csf_compartments[5],
-#     csf_compartments[6] + csf_compartments[7],
-#     csf_compartments[8] + csf_compartments[9],
-#     np.sum(csf_compartments[10:14]),
-#     np.sum(csf_compartments[14:18]),
-#     np.sum(csf_compartments[18:24]),
-#     np.sum(csf_compartments[24:29]),
-#     np.sum(csf_compartments[29:39]),
-#     np.sum(csf_compartments[39:49]),
-#     csf_compartments[49]
-# ])
 
 with open("results_BH_present.txt", "w") as f:
     f.write("WITH CSF: gamma = {}".format(csf_gamma))
 
-# bin_labels = ['2', '3', '4', '5', '6', '7-8', '9-10', '11-14', '15-18', '19-24', '25-29', '30-39', '40-49', '>50']
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10,5))
 
@@ -142,13 +102,6 @@ ax2.set_ylabel('Mean Nuclei per Osteoclast')
 ax2.set_title('Figure 5')
 ax2.legend()
 
-# ax3.plot(bin_labels, y_f6_present, 'o', color='blue', label='CSF data')
-# ax3.plot(bin_labels, csf_bins, color='blue', label='CSF model')
-# ax3.set_xlabel('Nuclei per Osteoclast')
-# ax3.set_ylabel('Number of Osteoclasts')
-# ax3.set_title('Figure 6')
-# ax3.tick_params(axis='x', rotation=45)
-# ax3.legend()
 
 plt.tight_layout()
 plt.savefig("plot_BH_present.png")

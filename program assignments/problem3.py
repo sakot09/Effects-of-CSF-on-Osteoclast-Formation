@@ -1,4 +1,3 @@
-#no curve fit use minimize
 import numpy as np
 from scipy.optimize import minimize
 
